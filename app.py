@@ -1,18 +1,16 @@
-    """
-IMG Equipamientos S.A.C. - WMS v3.0
-Sistema de gestion de almacen (Flask + SQLite).
-
-Novedades v3:
-- Familias de producto: Interruptores, Transformadores, Celdas, Seccionadores,
-  Pararrayos, Modems y Ferreteria.
-- Ingreso con asignacion de ubicacion en el mismo registro o posterior
-  ("Pendientes de ubicar").
-- Stock por ubicacion consistente en entradas, salidas, traslados y ajustes.
-- Reporte de saldos filtrable (por articulo o por ubicacion) con exportacion a Excel.
-- Alertas de stock minimo y maximo.
-- Auditoria completa: quien hizo que, cuando y desde que equipo.
-- Usuarios con roles y contrasenas cifradas; proteccion CSRF; respaldos automaticos.
-"""
+# IMG Equipamientos S.A.C. - WMS v3.0
+# Sistema de gestion de almacen (Flask + SQLite).
+#
+# Novedades v3:
+# - Familias de producto: Interruptores, Transformadores, Celdas, Seccionadores,
+#   Pararrayos, Modems y Ferreteria.
+# - Ingreso con asignacion de ubicacion en el mismo registro o posterior
+#   ("Pendientes de ubicar").
+# - Stock por ubicacion consistente en entradas, salidas, traslados y ajustes.
+# - Reporte de saldos filtrable (por articulo o por ubicacion) con exportacion a Excel.
+# - Alertas de stock minimo y maximo.
+# - Auditoria completa: quien hizo que, cuando y desde que equipo.
+# - Usuarios con roles y contrasenas cifradas; proteccion CSRF; respaldos automaticos.
 import csv
 import io
 import os
