@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% from "_m.html" import csrf %}{% set label = 'Proveedores' if kind=='PROVEEDOR' else 'Clientes' %}{% block title %}{{ label }}{% endblock %}
+{% block content %}
+<div class="pagehead"><div><h1>{{ label }}</h1><p>{{ 'Se sugieren al registrar entradas.' if kind=='PROVEEDOR' else 'Se sugieren al registrar salidas.' }}</p></div></div>
+{% if can(*OPERATE) %}<div class="card"><h2>Registrar {{ 'proveedor' if kind=='PROVEEDOR' else 'cliente' }}</h2>
+<form method="post" class="form">{{ csrf() }}
+  <label class="field span2"><span>Razón social / nombre <i>*</i></span><input name="name" required></label>
+  <label class="field"><span>RUC / DNI</span><input name="tax_id"></label>
+  <label class="field"><span>Contacto</span><input name="contact"></label>
+  <label class="field"><span>Teléfono</span><input name="phone"></label>
+  <label class="field"><span>Correo</span><input name="email" type="email"></label>
+  <label class="field full"><span>Dirección</span><input name="address"></label>
+  <div class="full"><button>Guardar</button></div></form></div>{% endif %}
+<div class="card tight"><div class="tablewrap"><table><thead><tr><th>Razón social</th><th>RUC / DNI</th><th>Contacto</th><th>Teléfono</th><th>Correo</th><th>Dirección</th></tr></thead><tbody>
+{% for x in parties %}<tr><td><b>{{ x.name }}</b></td><td>{{ x.tax_id or '' }}</td><td>{{ x.contact or '' }}</td><td>{{ x.phone or '' }}</td><td>{{ x.email or '' }}</td><td>{{ x.address or '' }}</td></tr>
+{% else %}<tr><td colspan="6" class="empty">Sin registros.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}Carga inicial{% endblock %}
+{% block content %}
+<div class="pagehead"><div><h1>Carga inicial de inventario</h1><p>Importación del Excel de inventario existente.</p></div></div>
+<div class="card" style="max-width:900px">
+<ol style="line-height:1.9;margin:0;padding-left:20px">
+<li>Cierra el sistema (en la ventana negra presiona <b>CTRL + C</b>).</li>
+<li>Copia el Excel de inventario a la carpeta del sistema.</li>
+<li>Abre una terminal en la carpeta y ejecuta:<br><code>.venv\Scripts\python.exe import_initial_inventory.py "Inventario CUT OUTS y CUCHILLAS actualizado.xlsx"</code></li>
+<li>Revisa el archivo <code>reporte_importacion_inventario.json</code>.</li>
+<li>Vuelve a iniciar con <b>INICIAR_WMS.bat</b>.</li>
+<li>La mercadería importada queda <b>pendiente de ubicar</b>: asígnala desde «Ubicar pendientes».</li>
+<li>Completa en cada ficha la familia, la ubicación fija del layout, el stock mínimo, el máximo y el costo unitario.</li>
+</ol>
+<p class="muted small" style="margin-top:14px">Antes de cada importación el sistema genera un respaldo automático en la carpeta <code>respaldos</code>.</p>
+</div>
+{% endblock %}

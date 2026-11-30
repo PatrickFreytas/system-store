@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block title %}Error{% endblock %}
+{% block content %}<div class="card" style="max-width:640px"><h1>Error {{ code }}</h1><p>{{ message }}</p><p style="margin-top:14px"><a class="btn" href="{{ url_for('index') }}">Volver al panel</a></p></div>{% endblock %}
+{% block public %}<div class="loginbox" style="min-height:100vh"><div class="card"><h2>Error {{ code }}</h2><p>{{ message }}</p><p style="margin-top:14px"><a class="btn" href="{{ url_for('login') }}">Ir al ingreso</a></p></div></div>{% endblock %}

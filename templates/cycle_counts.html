@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% from "_m.html" import csrf %}{% block title %}Conteos cíclicos{% endblock %}
+{% block content %}
+<div class="pagehead"><div><h1>Conteos cíclicos ABC</h1><p>Genera la hoja de conteo por clase, registra lo contado y obtén la exactitud del inventario.</p></div></div>
+<div class="card" style="max-width:820px"><h2>Nuevo conteo</h2>
+<form method="post" class="form">{{ csrf() }}
+  <label class="field"><span>Clase ABC</span><select name="abc_class"><option value="A">A · mensual</option><option value="B">B · trimestral</option><option value="C">C · semestral</option></select></label>
+  <label class="field span2"><span>Notas</span><input name="notes" placeholder="Ej. conteo de noviembre"></label>
+  <div class="full"><button>Generar hoja de conteo</button></div></form></div>
+<div class="card tight"><div class="tablewrap"><table><thead><tr><th>Conteo</th><th>Fecha</th><th>Clase</th><th>Responsable</th><th class="num">Avance</th><th>Estado</th><th class="num">Exactitud</th><th></th></tr></thead><tbody>
+{% for cc in counts %}<tr><td class="code">CC-{{ '%04d'|format(cc.id) }}</td><td class="nowrap">{{ cc.created_at[:16] }}</td><td>{{ cc.abc_class }}</td><td>{{ cc.responsible }}</td>
+<td class="num">{{ cc.counted or 0 }} / {{ cc.lines }}</td><td><span class="badge {{ 'b-ok' if cc.status=='CERRADO' else 'b-warn' }}">{{ cc.status }}</span></td>
+<td class="num">{{ (cc.accuracy|num ~ ' %') if cc.accuracy is not none else '—' }}</td><td><a class="btn small secondary" href="{{ url_for('cycle_count', cid=cc.id) }}">Abrir</a></td></tr>
+{% else %}<tr><td colspan="8" class="empty">Aún no hay conteos.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

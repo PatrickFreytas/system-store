@@ -1,0 +1,23 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+{% macro status_badge(s) -%}
+{%- set cls = {'Normal':'b-ok','Bajo mínimo':'b-warn','Sin stock':'b-danger','Sobre máximo':'b-info'} -%}
+<span class="badge {{ cls.get(s,'b-mute') }}">{{ s }}</span>
+{%- endmacro %}
+{% macro kind_badge(k) -%}
+{%- set cls = {'ENTRADA':'b-ok','SALIDA':'b-danger','UBICACION':'b-blue','TRASLADO':'b-info','AJUSTE':'b-warn'} -%}
+<span class="badge {{ cls.get(k,'b-mute') }}">{{ KINDS.get(k,k) }}</span>
+{%- endmacro %}
+{% macro route(m) -%}
+{%- if m.kind=='ENTRADA' -%}→ {{ m.loc or 'Pendiente de ubicar' }}
+{%- elif m.kind=='SALIDA' -%}{{ m.loc or 'Sin ubicar' }} →
+{%- elif m.kind=='UBICACION' -%}Pendiente → {{ m.toloc }}
+{%- elif m.kind=='TRASLADO' -%}{{ m.loc }} → {{ m.toloc }}
+{%- else -%}{{ m.loc or '—' }}{%- endif -%}
+{%- endmacro %}
+{% macro export_buttons(endpoint, args) -%}
+{%- set a = args.to_dict() if args.to_dict is defined else dict(args) -%}
+{%- set _ = a.pop('export', None) -%}
+<a class="btn secondary" href="{{ url_for(endpoint, export='xlsx', **a) }}">⬇ Excel</a>
+<a class="btn secondary" href="{{ url_for(endpoint, export='csv', **a) }}">⬇ CSV</a>
+<button class="secondary" type="button" onclick="window.print()">🖶 Imprimir</button>
+{%- endmacro %}

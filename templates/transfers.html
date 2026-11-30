@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% from "_m.html" import csrf %}{% block title %}Traslados{% endblock %}
+{% block content %}
+<div class="pagehead"><div><h1>Traslados internos</h1><p>Mover mercadería entre ubicaciones (por ejemplo, de un rack a la zona de despacho). No cambia el stock total.</p></div></div>
+<div class="card" style="max-width:1050px">
+<form method="post" class="form" autocomplete="off">{{ csrf() }}
+  {% include "_picker.html" %}
+  <label class="field"><span>Desde <i>*</i></span><select name="from_location" id="origin" required></select></label>
+  <label class="field"><span>Hacia <i>*</i></span><select name="to_location" required><option value="">Selecciona destino…</option>{% for l in locations %}<option value="{{ l.id }}">{{ l.code }} · {{ l.loc_type }} · {{ l.description }}</option>{% endfor %}</select></label>
+  <label class="field"><span>Cantidad <i>*</i></span><input name="qty" type="number" min="0.01" step="any" required></label>
+  <label class="field full"><span>Motivo / observaciones</span><input name="notes" placeholder="Ej. preparación de pedido OP-2026-031"></label>
+  <div class="full"><button>Registrar traslado</button> <span class="muted small">Para mercadería sin ubicación usa «Ubicar pendientes».</span></div>
+</form></div>
+<div class="card tight"><h2>Últimos traslados</h2><div class="tablewrap"><table><thead><tr><th>N°</th><th>Fecha</th><th>Artículo</th><th class="num">Cant.</th><th>Ruta</th><th>Usuario</th><th>Motivo</th></tr></thead><tbody>
+{% for r in recent %}<tr><td class="code">MOV-{{ '%06d'|format(r.id) }}</td><td class="nowrap">{{ r.date[:16] }}</td><td><span class="code">{{ r.code }}</span> {{ r.description }}</td><td class="num">{{ r.qty|num }} {{ r.unit }}</td><td>{{ r.loc }} → {{ r.toloc }}</td><td>{{ r.user }}</td><td class="small">{{ r.notes or '' }}</td></tr>
+{% else %}<tr><td colspan="7" class="empty">Sin traslados.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}
+{% block scripts %}{% include "_catalog_js.html" %}{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% from "_m.html" import csrf %}{% block title %}Registrar salida{% endblock %}
+{% block content %}
+<div class="pagehead"><div><h1>Registrar salida</h1><p>Despacho de mercadería indicando la ubicación de donde se retira.</p></div>
+<div class="actions"><a class="btn secondary" href="{{ url_for('kardex', kind='SALIDA') }}">Salidas registradas</a></div></div>
+<div class="card" style="max-width:1050px">
+<form method="post" class="form" autocomplete="off">{{ csrf() }}
+  {% include "_picker.html" %}
+  <label class="field span2"><span>Retirar desde <i>*</i></span><select name="origin" id="origin" data-pending="1" required data-keep="{{ form.get('origin','') }}"></select></label>
+  <label class="field"><span>Cantidad a despachar <i>*</i></span><input name="qty" type="number" min="0.01" step="any" required value="{{ form.get('qty','') }}"></label>
+  <label class="field"><span>Cliente / destino <i>*</i></span><input name="counterparty" list="dl-parties" required value="{{ form.get('counterparty','') }}"><datalist id="dl-parties">{% for x in parties %}<option value="{{ x.name }}">{% endfor %}</datalist></label>
+  <label class="field"><span>Documento (orden de pedido / guía de salida)</span><input name="reference" value="{{ form.get('reference','') }}" placeholder="OP-2026-031 / GR 001-5520"></label>
+  <label class="field"><span>Persona que recibe</span><input name="receiver" value="{{ form.get('receiver','') }}"></label>
+  <label class="field"><span>Responsable del despacho</span><input name="responsible" value="{{ form.get('responsible', g.user.full_name) }}"></label>
+  <label class="field span2"><span>Números de serie despachados (opcional)</span><textarea name="serials" placeholder="Uno por línea">{{ form.get('serials','') }}</textarea><small id="serial-help"></small></label>
+  <label class="field full"><span>Observaciones</span><textarea name="notes">{{ form.get('notes','') }}</textarea></label>
+  <div class="full"><button class="danger">Registrar salida</button></div>
+</form></div>
+{% endblock %}
+{% block scripts %}{% include "_catalog_js.html" %}{% endblock %}

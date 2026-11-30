@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% from "_m.html" import csrf %}{% block title %}Registrar entrada{% endblock %}
+{% block content %}
+<div class="pagehead"><div><h1>Registrar entrada</h1><p>Ingreso de mercadería al almacén con asignación de ubicación.</p></div>
+<div class="actions"><a class="btn secondary" href="{{ url_for('putaway') }}">Ubicar pendientes</a><a class="btn secondary" href="{{ url_for('kardex', kind='ENTRADA') }}">Entradas registradas</a></div></div>
+<div class="card" style="max-width:1050px">
+<form method="post" class="form" autocomplete="off">{{ csrf() }}
+  {% include "_picker.html" %}
+  <label class="field"><span>Cantidad recibida <i>*</i></span><input name="qty" type="number" min="0.01" step="any" required value="{{ form.get('qty','') }}"></label>
+  <label class="field"><span>Documento (OC / guía de remisión)</span><input name="reference" value="{{ form.get('reference','') }}" placeholder="OC-2026-015 / GR 001-4587"></label>
+  <label class="field"><span>Proveedor</span><input name="counterparty" list="dl-parties" value="{{ form.get('counterparty','') }}"><datalist id="dl-parties">{% for x in parties %}<option value="{{ x.name }}">{% endfor %}</datalist></label>
+
+  <div class="full"><span class="field"><span>Ubicación de la mercadería <i>*</i></span></span>
+    <div class="radio-row" style="margin-top:6px">
+      <label class="radio-card"><input type="radio" name="assign_mode" value="now" {{ 'checked' if form.get('assign_mode','now')=='now' }}><span><b>Asignar ubicación ahora</b><small>La mercadería queda guardada en la ubicación elegida.</small></span></label>
+      <label class="radio-card"><input type="radio" name="assign_mode" value="later" {{ 'checked' if form.get('assign_mode')=='later' }}><span><b>Asignar después</b><small>Queda en «Pendientes de ubicar» hasta que se acomode.</small></span></label>
+    </div></div>
+  <label class="field span2" id="location-wrap"><span>Ubicación destino</span><select name="location_id" id="location_id"><option value="">Selecciona la ubicación…</option>
+    {% for l in locations %}<option value="{{ l.id }}" {{ 'selected' if form.get('location_id')==l.id|string }}>{{ l.code }} · {{ l.loc_type }} · {{ l.description }}</option>{% endfor %}</select>
+    <small>Se propone la ubicación fija del artículo según el layout.</small></label>
+  <label class="field"><span>Responsable de la recepción</span><input name="responsible" value="{{ form.get('responsible', g.user.full_name) }}"></label>
+  <label class="field span2"><span>Números de serie (opcional)</span><textarea name="serials" placeholder="Uno por línea. Si los registras, la cantidad de series debe ser igual a la cantidad recibida.">{{ form.get('serials','') }}</textarea></label>
+  <label class="field"><span>Observaciones</span><textarea name="notes">{{ form.get('notes','') }}</textarea></label>
+  <div class="full"><button class="success">Registrar entrada</button></div>
+</form></div>
+{% endblock %}
+{% block scripts %}{% include "_catalog_js.html" %}{% endblock %}

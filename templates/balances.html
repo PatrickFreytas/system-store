@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% from "_m.html" import status_badge, export_buttons %}{% block title %}Reporte de saldos{% endblock %}
+{% block content %}
+<div class="pagehead"><div><h1>Reporte de saldos</h1><p>Existencias actuales por artículo o por ubicación. Filtra y exporta a Excel.</p></div>
+<div class="actions noprint">{{ export_buttons('balances', request.args) }}</div></div>
+<div class="card">
+<form class="filters" method="get">
+  <label class="field grow"><span>Buscar artículo</span><input name="q" value="{{ args.get('q','') }}" placeholder="Código, descripción, marca, modelo"></label>
+  <label class="field"><span>Familia</span><select name="family"><option value="">Todas</option>{% for f in FAMILIES + ['Sin familia'] %}<option {{ 'selected' if args.get('family')==f }}>{{ f }}</option>{% endfor %}</select></label>
+  <label class="field"><span>Ubicación</span><select name="location"><option value="">Todas</option>{% for l in locations %}<option value="{{ l.id }}" {{ 'selected' if args.get('location')==l.id|string }}>{{ l.code }}</option>{% endfor %}</select></label>
+  <label class="field"><span>Estado</span><select name="status"><option value="">Todos</option>
+    {% for s in ['Normal','Bajo mínimo','Sin stock','Sobre máximo'] %}<option {{ 'selected' if args.get('status')==s }}>{{ s }}</option>{% endfor %}
+    <option value="pendiente" {{ 'selected' if args.get('status')=='pendiente' }}>Pendiente de ubicar</option>
+    <option value="fuera" {{ 'selected' if args.get('status')=='fuera' }}>Fuera de su ubicación fija</option></select></label>
+  <label class="field"><span>Vista</span><select name="view"><option value="articulo">Por artículo</option><option value="ubicacion" {{ 'selected' if view=='ubicacion' }}>Por ubicación</option></select></label>
+  <button>Aplicar</button><a class="btn secondary" href="{{ url_for('balances') }}">Limpiar</a>
+</form>
+<p class="small muted" style="margin:-4px 0 12px">{{ totals.count }} filas · {{ totals.units|num }} unidades · {{ totals.value|money }}{% if filters %} · Filtros: {{ filters }}{% endif %}</p>
+<div class="tablewrap">
+{% if view == 'ubicacion' %}
+<table><thead><tr><th>Ubicación</th><th>Zona</th><th>Código</th><th>Descripción</th><th>Familia</th><th class="num">Cantidad</th><th class="num">Valor (S/)</th><th>Estado artículo</th></tr></thead><tbody>
+{% for r in rows %}<tr><td class="code">{% if r.loc=='SIN UBICAR' %}<span class="badge b-warn">SIN UBICAR</span>{% else %}{{ r.loc }}{% if not r.fixed %} <span class="badge b-warn" title="Ubicación fija: {{ r.defloc }}">≠ fija {{ r.defloc }}</span>{% endif %}{% endif %}</td><td class="small">{{ r.zone }}</td>
+<td class="code"><a href="{{ url_for('product_edit', pid=r.p.id) }}">{{ r.p.code }}</a></td><td>{{ r.p.description }}</td><td>{{ r.p.category or '—' }}</td>
+<td class="num"><b>{{ r.qty|num }}</b> {{ r.p.unit }}</td><td class="num">{{ '{:,.2f}'.format(r.value) }}</td><td>{{ status_badge(r.status) }}</td></tr>
+{% else %}<tr><td colspan="8" class="empty">Sin resultados.</td></tr>{% endfor %}</tbody>
+<tfoot><tr><td colspan="5">Total</td><td class="num">{{ totals.units|num }}</td><td class="num">{{ '{:,.2f}'.format(totals.value) }}</td><td></td></tr></tfoot></table>
+{% else %}
+<table><thead><tr><th>Código</th><th>Descripción</th><th>Familia</th><th>Ubicación fija</th><th class="num">Stock</th><th class="num">Ubicado</th><th class="num">Sin ubicar</th><th class="num">Mín.</th><th class="num">Máx.</th><th>Estado</th><th class="num">Valor (S/)</th><th>Ubicaciones</th></tr></thead><tbody>
+{% for r in rows %}<tr><td class="code"><a href="{{ url_for('product_edit', pid=r.p.id) }}">{{ r.p.code }}</a></td><td>{{ r.p.description }}<br><span class="muted small">{{ r.p.brand or '' }} {{ r.p.model or '' }}</span></td><td>{{ r.p.category or '—' }}</td><td class="code">{{ r.p.defloc or '—' }}</td>
+<td class="num"><b>{{ r.p.stock|num }}</b> {{ r.p.unit }}</td><td class="num">{{ r.located|num }}</td><td class="num">{% if r.pending>0 %}<span class="badge b-warn">{{ r.pending|num }}</span>{% else %}0{% endif %}</td>
+<td class="num">{{ r.p.min_stock|num if r.p.min_stock else '—' }}</td><td class="num">{{ r.p.max_stock|num if r.p.max_stock else '—' }}</td><td>{{ status_badge(r.status) }}</td>
+<td class="num">{{ '{:,.2f}'.format(r.value) }}</td><td class="small">{{ r.places }}{% if r.outside %} <span class="badge b-warn">fuera de ubicación fija</span>{% endif %}</td></tr>
+{% else %}<tr><td colspan="12" class="empty">Sin resultados.</td></tr>{% endfor %}</tbody>
+<tfoot><tr><td colspan="4">Total</td><td class="num">{{ totals.units|num }}</td><td colspan="5"></td><td class="num">{{ '{:,.2f}'.format(totals.value) }}</td><td></td></tr></tfoot></table>
+{% endif %}</div></div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% from "_m.html" import csrf %}{% block title %}Usuarios{% endblock %}
+{% block content %}
+<div class="pagehead"><div><h1>Usuarios y roles</h1><p>Cada persona debe tener su propio usuario para que la auditoría identifique quién registró cada operación.</p></div></div>
+<div class="grid-main">
+<div class="card tight"><div class="tablewrap"><table><thead><tr><th>Usuario</th><th>Nombre</th><th>Rol</th><th>Último ingreso</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
+{% for u in users %}<tr>
+<td class="code">{{ u.username }}{% if u.id==g.user.id %} <span class="badge b-blue">tú</span>{% endif %}</td><td>{{ u.full_name }}</td>
+<td><form method="post" class="inline-form">{{ csrf() }}<input type="hidden" name="id" value="{{ u.id }}"><input type="hidden" name="action" value="role">
+  <select name="role" onchange="this.form.submit()">{% for k, v in ROLES.items() %}<option value="{{ k }}" {{ 'selected' if u.role==k }}>{{ v }}</option>{% endfor %}</select></form></td>
+<td class="small nowrap">{{ u.last_login or '—' }}</td>
+<td>{% if u.active %}<span class="badge b-ok">Activo</span>{% else %}<span class="badge b-mute">Inactivo</span>{% endif %}{% if u.must_change %} <span class="badge b-warn">Clave temporal</span>{% endif %}</td>
+<td class="nowrap"><form method="post" class="inline-form">{{ csrf() }}<input type="hidden" name="id" value="{{ u.id }}">
+  <input type="password" name="password" placeholder="Nueva clave temporal" minlength="8" style="width:150px"><button class="small secondary" name="action" value="reset">Restablecer</button>
+  {% if u.id != g.user.id %}<button class="small secondary" name="action" value="toggle" formnovalidate data-confirm="¿{{ 'Desactivar' if u.active else 'Reactivar' }} a {{ u.username }}?">{{ 'Desactivar' if u.active else 'Reactivar' }}</button>{% endif %}</form></td>
+</tr>{% endfor %}</tbody></table></div></div>
+<div class="card"><h2>Nuevo usuario</h2>
+<form method="post" class="form two">{{ csrf() }}<input type="hidden" name="action" value="create">
+  <label class="field"><span>Usuario <i>*</i></span><input name="username" required placeholder="jperez"></label>
+  <label class="field"><span>Rol <i>*</i></span><select name="role">{% for k, v in ROLES.items() %}<option value="{{ k }}" {{ 'selected' if k=='OPERARIO' }}>{{ v }}</option>{% endfor %}</select></label>
+  <label class="field full"><span>Nombre completo <i>*</i></span><input name="full_name" required></label>
+  <label class="field full"><span>Contraseña temporal <i>*</i></span><input name="password" type="password" minlength="8" required><small>El usuario deberá cambiarla en su primer ingreso.</small></label>
+  <div class="full"><button>Crear usuario</button></div></form>
+<h3 style="margin-top:20px">Permisos por rol</h3>
+<table><tbody>
+<tr><td><b>Administrador</b></td><td class="small">Todo, incluidos usuarios y respaldos.</td></tr>
+<tr><td><b>Jefe de almacén</b></td><td class="small">Operación, artículos, ubicaciones, ajustes y auditoría.</td></tr>
+<tr><td><b>Operario</b></td><td class="small">Entradas, salidas, ubicar pendientes y traslados. Consulta reportes.</td></tr>
+<tr><td><b>Solo consulta</b></td><td class="small">Panel, saldos, alertas, kardex y fichas.</td></tr>
+</tbody></table></div>
+</div>
+{% endblock %}

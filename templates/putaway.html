@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% from "_m.html" import csrf %}{% block title %}Ubicar pendientes{% endblock %}
+{% block content %}
+<div class="pagehead"><div><h1>Ubicar pendientes</h1><p>Mercadería recibida que todavía no tiene ubicación asignada. Puedes repartir una entrada en varias ubicaciones.</p></div>
+<div class="actions"><a class="btn success" href="{{ url_for('entry') }}">+ Registrar entrada</a></div></div>
+<div class="card tight"><div class="tablewrap"><table><thead><tr><th>Código</th><th>Descripción</th><th>Familia</th><th class="num">Stock total</th><th class="num">Pendiente</th><th>Ubicado en</th><th>Asignar ubicación</th></tr></thead><tbody>
+{% for r in rows %}<tr>
+  <td class="code">{{ r.code }}</td><td>{{ r.desc }}</td><td>{{ r.family }}</td><td class="num">{{ r.stock|num }} {{ r.unit }}</td><td class="num"><span class="badge b-warn">{{ r.pending|num }} {{ r.unit }}</span></td>
+  <td class="small">{% for l in r.locs %}{{ l.code }}: {{ l.qty|num }}{{ ', ' if not loop.last }}{% else %}—{% endfor %}</td>
+  <td><form method="post" class="inline-form">{{ csrf() }}<input type="hidden" name="product_id" value="{{ r.id }}">
+    <select name="location_id" required><option value="">Ubicación…</option>{% for l in locations %}<option value="{{ l.id }}" {{ 'selected' if r.defloc==l.id }}>{{ l.code }} · {{ l.loc_type }}</option>{% endfor %}</select>
+    <input name="qty" type="number" min="0.01" step="any" max="{{ r.pending }}" value="{{ r.pending }}" style="width:90px" required>
+    <button class="small">Ubicar</button></form></td>
+</tr>{% else %}<tr><td colspan="7" class="empty">✔ No hay mercadería pendiente de ubicar.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

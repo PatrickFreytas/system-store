@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% from "_m.html" import kind_badge, route %}{% block title %}Panel{% endblock %}
+{% block content %}
+<div class="pagehead"><div><h1>Panel de control</h1><p>Bienvenido, {{ g.user.full_name }}. Resumen del almacén en tiempo real.</p></div>
+  <div class="actions">{% if can(*OPERATE) %}<a class="btn success" href="{{ url_for('entry') }}">+ Registrar entrada</a><a class="btn danger" href="{{ url_for('exit_') }}">− Registrar salida</a>{% endif %}
+  <a class="btn secondary" href="{{ url_for('balances') }}">Reporte de saldos</a></div></div>
+<div class="kpis">
+  <a class="kpi" href="{{ url_for('balances') }}"><small>Artículos activos</small><b>{{ stats.products|num }}</b><em>{{ stats.units|num }} unidades en stock</em></a>
+  <a class="kpi ok" href="{{ url_for('balances') }}"><small>Valor del inventario</small><b>{{ stats.value|money }}</b><em>Según costo unitario registrado</em></a>
+  <a class="kpi" href="{{ url_for('kardex') }}"><small>Movimientos de hoy</small><b>{{ stats['in'] }} / {{ stats.out }}</b><em>Entradas / salidas</em></a>
+  <a class="kpi {{ 'warn' if stats.pending else '' }}" href="{{ url_for('putaway') }}"><small>Pendientes de ubicar</small><b>{{ stats.pending }}</b><em>Artículos con mercadería sin ubicación</em></a>
+  <a class="kpi {{ 'danger' if stats.low else '' }}" href="{{ url_for('alerts') }}"><small>En o bajo stock mínimo</small><b>{{ stats.low }}</b><em>Requieren reposición</em></a>
+  <a class="kpi {{ 'info' if stats.high else '' }}" href="{{ url_for('alerts') }}"><small>Sobre stock máximo</small><b>{{ stats.high }}</b><em>Evitar nuevas compras</em></a>
+</div>
+<div class="grid-main">
+  <div class="card tight"><div class="cardhead" style="padding:16px 18px 0"><h2>Últimos movimientos</h2><a href="{{ url_for('kardex') }}" class="small">Ver kardex completo →</a></div>
+    <div class="tablewrap"><table><thead><tr><th>N°</th><th>Fecha</th><th>Tipo</th><th>Artículo</th><th class="num">Cant.</th><th>Ubicación</th><th>Usuario</th></tr></thead><tbody>
+    {% for m in recent %}<tr><td class="code">MOV-{{ '%06d'|format(m.id) }}</td><td class="nowrap">{{ m.date[:16] }}</td><td>{{ kind_badge(m.kind) }}</td>
+      <td><span class="code">{{ m.code }}</span><br><span class="muted small">{{ m.description }}</span></td><td class="num">{{ m.qty|num }} {{ m.unit }}</td><td class="small">{{ route(m) }}</td><td>{{ m.user }}</td></tr>
+    {% else %}<tr><td colspan="7" class="empty">Aún no hay movimientos registrados.</td></tr>{% endfor %}</tbody></table></div></div>
+  <div>
+    <div class="card"><div class="cardhead"><h2>Alertas</h2><a class="small" href="{{ url_for('alerts') }}">Ver todas →</a></div>
+      <ul class="alertlist">
+      {% for p in low %}<li><span><span class="code">{{ p.code }}</span> <span class="small muted">{{ p.description[:40] }}</span></span><span class="badge {{ 'b-danger' if p.stock<=0 else 'b-warn' }}">{{ p.stock|num }} / mín {{ p.min_stock|num }}</span></li>{% endfor %}
+      {% for p in high %}<li><span><span class="code">{{ p.code }}</span> <span class="small muted">{{ p.description[:40] }}</span></span><span class="badge b-info">{{ p.stock|num }} / máx {{ p.max_stock|num }}</span></li>{% endfor %}
+      {% for p, q in pending %}<li><span><span class="code">{{ p.code }}</span> <span class="small muted">sin ubicar</span></span><span class="badge b-warn">{{ q|num }} {{ p.unit }}</span></li>{% endfor %}
+      {% if not low and not high and not pending %}<li class="muted">Sin alertas activas.</li>{% endif %}
+      </ul></div>
+    <div class="card"><h2>Stock por familia</h2>
+      {% set maxu = (families|map(attribute='units')|map('float')|max) if families else 0 %}
+      {% for f in families %}<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between" class="small"><b>{{ f.fam }}</b><span class="muted">{{ f.skus }} artículos · {{ (f.units or 0)|num }} und.</span></div>
+        <div class="bar"><i style="width:{{ ((f.units or 0) / maxu * 100) if maxu else 0 }}%"></i></div></div>
+      {% else %}<p class="muted">Registra artículos para ver la distribución.</p>{% endfor %}</div>
+  </div>
+</div>
+{% endblock %}

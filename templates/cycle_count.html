@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% from "_m.html" import csrf %}{% block title %}CC-{{ '%04d'|format(cc.id) }}{% endblock %}
+{% block content %}
+<div class="pagehead"><div><h1>Conteo CC-{{ '%04d'|format(cc.id) }} · clase {{ cc.abc_class }} <span class="badge {{ 'b-ok' if cc.status=='CERRADO' else 'b-warn' }}">{{ cc.status }}</span></h1>
+<p>Creado {{ cc.created_at[:16] }} por {{ cc.responsible }}{% if cc.accuracy is not none %} · Exactitud del inventario: <b>{{ cc.accuracy|num }} %</b>{% endif %}</p></div>
+<div class="actions noprint"><a class="btn secondary" href="{{ url_for('cycle_counts') }}">← Conteos</a><button class="secondary" onclick="window.print()">🖶 Imprimir hoja</button></div></div>
+<form method="post">{{ csrf() }}
+<div class="card tight"><div class="tablewrap"><table><thead><tr><th>Código</th><th>Descripción</th><th>Familia</th><th>Ubicaciones</th><th class="num">Sistema</th><th class="num">Contado</th><th class="num">Diferencia</th></tr></thead><tbody>
+{% for l in lines %}{% set diff = (l.physical_qty - l.system_qty) if l.physical_qty is not none else none %}
+<tr><td class="code">{{ l.code }}</td><td>{{ l.description }}</td><td>{{ l.category or '—' }}</td><td class="small">{{ l.places or 'Sin ubicar' }}</td><td class="num">{{ l.system_qty|num }} {{ l.unit }}</td>
+<td class="num">{% if cc.status=='ABIERTO' %}<input name="q{{ l.id }}" type="number" min="0" step="any" value="{{ l.physical_qty if l.physical_qty is not none else '' }}" style="width:100px;text-align:right">{% else %}{{ l.physical_qty|num if l.physical_qty is not none else '—' }}{% endif %}</td>
+<td class="num">{% if diff is none %}—{% elif diff|abs < 0.000001 %}<span class="badge b-ok">OK</span>{% else %}<span class="badge b-danger">{{ '+' if diff>0 }}{{ diff|num }}</span>{% endif %}</td></tr>
+{% endfor %}</tbody></table></div></div>
+{% if cc.status=='ABIERTO' %}<div class="actions noprint"><button name="action" value="save">Guardar avance</button><button class="success" name="action" value="close" data-confirm="¿Cerrar el conteo? Se calculará la exactitud y ya no podrá editarse.">Cerrar conteo</button>
+<span class="muted small" style="align-self:center">Las diferencias se regularizan desde «Ajustes de inventario».</span></div>{% endif %}
+</form>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='app.js') }}"></script>{% endblock %}

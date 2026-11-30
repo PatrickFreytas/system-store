@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% from "_m.html" import export_buttons %}{% block title %}Alertas de stock{% endblock %}
+{% block content %}
+<div class="pagehead"><div><h1>Alertas de stock</h1><p>Artículos fuera de sus niveles mínimo y máximo, y mercadería sin ubicar.</p></div>
+<div class="actions noprint">{{ export_buttons('alerts', request.args) }}</div></div>
+<div class="kpis">
+  <div class="kpi {{ 'danger' if out }}"><small>Sin stock (con mínimo definido)</small><b>{{ out|length }}</b></div>
+  <div class="kpi {{ 'warn' if low }}"><small>En o bajo stock mínimo</small><b>{{ low|length }}</b></div>
+  <div class="kpi {{ 'info' if high }}"><small>Sobre stock máximo</small><b>{{ high|length }}</b></div>
+  <div class="kpi {{ 'warn' if pend }}"><small>Pendientes de ubicar</small><b>{{ pend|length }}</b></div>
+</div>
+<div class="card tight"><h2>Reposición necesaria (sin stock o bajo mínimo)</h2><div class="tablewrap"><table><thead><tr><th>Alerta</th><th>Código</th><th>Descripción</th><th>Familia</th><th class="num">Stock</th><th class="num">Mínimo</th><th class="num">Máximo</th><th class="num">Reponer sugerido</th></tr></thead><tbody>
+{% for a in out + low %}<tr><td>{% if a.p.stock<=0 %}<span class="badge b-danger">Sin stock</span>{% else %}<span class="badge b-warn">Bajo mínimo</span>{% endif %}</td>
+<td class="code"><a href="{{ url_for('product_edit', pid=a.p.id) }}">{{ a.p.code }}</a></td><td>{{ a.p.description }}</td><td>{{ a.p.category or '—' }}</td><td class="num"><b>{{ a.p.stock|num }}</b> {{ a.p.unit }}</td><td class="num">{{ a.p.min_stock|num }}</td><td class="num">{{ a.p.max_stock|num if a.p.max_stock else '—' }}</td><td class="num"><b>{{ a.suggest|num }}</b> {{ a.p.unit }}</td></tr>
+{% else %}<tr><td colspan="8" class="empty">✔ Ningún artículo está por debajo de su mínimo.</td></tr>{% endfor %}</tbody></table></div>
+<p class="small muted" style="padding:10px 18px">Reponer sugerido = máximo − stock actual (si no hay máximo, se usa el doble del mínimo).</p></div>
+<div class="card tight"><h2>Sobre stock máximo</h2><div class="tablewrap"><table><thead><tr><th>Código</th><th>Descripción</th><th>Familia</th><th class="num">Stock</th><th class="num">Máximo</th><th class="num">Exceso</th></tr></thead><tbody>
+{% for a in high %}<tr><td class="code"><a href="{{ url_for('product_edit', pid=a.p.id) }}">{{ a.p.code }}</a></td><td>{{ a.p.description }}</td><td>{{ a.p.category or '—' }}</td><td class="num"><b>{{ a.p.stock|num }}</b> {{ a.p.unit }}</td><td class="num">{{ a.p.max_stock|num }}</td><td class="num"><span class="badge b-info">+{{ a.excess|num }}</span></td></tr>
+{% else %}<tr><td colspan="6" class="empty">✔ Ningún artículo supera su máximo.</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="grid2">
+<div class="card tight"><h2>Pendientes de ubicar</h2><div class="tablewrap"><table><thead><tr><th>Código</th><th>Descripción</th><th class="num">Sin ubicar</th></tr></thead><tbody>
+{% for a in pend %}<tr><td class="code">{{ a.p.code }}</td><td>{{ a.p.description }}</td><td class="num"><span class="badge b-warn">{{ a.pending|num }} {{ a.p.unit }}</span></td></tr>
+{% else %}<tr><td colspan="3" class="empty">✔ Todo está ubicado.</td></tr>{% endfor %}</tbody></table></div>
+{% if pend and can(*OPERATE) %}<p style="padding:10px 18px"><a class="btn small" href="{{ url_for('putaway') }}">Ir a ubicar</a></p>{% endif %}</div>
+<div class="card tight"><h2>Artículos sin mínimo ni máximo</h2><div class="tablewrap" style="max-height:320px"><table><thead><tr><th>Código</th><th>Descripción</th><th class="num">Stock</th></tr></thead><tbody>
+{% for p in nolimits %}<tr><td class="code"><a href="{{ url_for('product_edit', pid=p.id) }}">{{ p.code }}</a></td><td>{{ p.description }}</td><td class="num">{{ p.stock|num }}</td></tr>
+{% else %}<tr><td colspan="3" class="empty">Todos los artículos tienen niveles definidos.</td></tr>{% endfor %}</tbody></table></div>
+<p class="small muted" style="padding:10px 18px">Estos artículos no generan alertas. Define su mínimo y máximo en la ficha.</p></div>
+</div>
+{% endblock %}

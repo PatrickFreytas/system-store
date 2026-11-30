@@ -1,0 +1,41 @@
+MINI WMS - IMG EQUIPAMIENTOS S.A.C.
+
+REQUISITOS
+- Windows 10/11
+- Python 3.10 o superior
+- Navegador web actualizado
+
+INSTALACIÓN
+1. Descomprime mini_wms_img.zip en una carpeta, por ejemplo C:\MiniWMS_IMG.
+2. Instala Python desde https://www.python.org/downloads/ (marca "Add Python to PATH").
+3. Abre CMD dentro de la carpeta del sistema.
+4. Ejecuta: python -m venv .venv
+5. Activa el entorno:
+   Windows CMD: .venv\Scripts\activate
+   PowerShell: .venv\Scripts\Activate.ps1
+6. Ejecuta: pip install -r requirements.txt
+7. Ejecuta: python app.py
+8. Abre http://127.0.0.1:5000 en tu navegador.
+
+ACCESO INICIAL
+Usuario: admin
+Contraseña: admin123
+
+PRIMERAS PRUEBAS
+- El sistema incluye un producto y una entrada de demostración.
+- Registra tus ubicaciones y productos reales desde "Productos".
+- Registra entradas y salidas desde el menú.
+- Para el lector USB, enfoca el campo de producto y escanea el código.
+- Los reportes se descargan como CSV separado por punto y coma, compatible con Excel.
+
+IMPORTANTE
+- Cambia la contraseña inicial antes de usar datos reales.
+- La versión inicial tiene autenticación básica de demostración; no debe exponerse directamente a Internet.
+- La base de datos wms_img.db se crea automáticamente al ejecutar app.py y queda en esta misma carpeta.
+- Realiza copias de seguridad periódicas de wms_img.db.
+- Los movimientos no tienen función de borrado desde la interfaz para preservar la trazabilidad.
+- Esta es una primera versión: todavía no incluye carga de fotografías, gestión avanzada de roles, múltiples almacenes, ni edición/desactivación de productos.
+- Para uso simultáneo desde varias computadoras, debe instalarse en un equipo servidor accesible en la red local y configurarse con una base de datos adecuada (recomendado PostgreSQL para una operación multiusuario).
+
+
+WMS v2: consulta README_WMS_V2.txt para nuevas funciones e importación de inventario.

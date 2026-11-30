@@ -1,0 +1,8 @@
+Mini WMS IMG mejorado
+
+Inicio: python app.py y abre http://127.0.0.1:5000
+Acceso de demostración inicial: admin / admin123
+
+Incluye ubicaciones, maestro de artículos, clientes y proveedores; sugerencias desplegables en búsquedas y movimientos; inventario, entradas, salidas y kardex. Se agregaron las siete referencias OSM pedidas como artículos maestros con stock inicial 0, sin movimientos ficticios.
+
+La base wms_img.db se crea junto a app.py. Si ya existe una base, los siete artículos se incorporan al iniciar, sin duplicar códigos existentes.

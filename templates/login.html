@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block title %}Ingreso{% endblock %}
+{% block public %}
+<div class="loginwrap">
+  <div class="loginart">
+    <div><b style="letter-spacing:1px">IMG EQUIPAMIENTOS S.A.C.</b></div>
+    <div><h1>Sistema de gestión de almacén</h1>
+      <p>Entradas, ubicaciones, salidas, saldos, alertas de stock y trazabilidad de equipos eléctricos de media y alta tensión.</p></div>
+    <small style="color:#9fb8d6">WMS v{{ VERSION }}</small>
+  </div>
+  <div class="loginbox">
+    <form method="post">
+      {% from "_m.html" import csrf %}{{ csrf() }}
+      <h2>Iniciar sesión</h2><p class="muted" style="margin-bottom:18px">Ingresa con tu usuario asignado.</p>
+      {% with msgs = get_flashed_messages(with_categories=true) %}{% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}{% endwith %}
+      <label class="field" style="margin-bottom:12px"><span>Usuario</span><input name="username" autofocus required autocomplete="username"></label>
+      <label class="field" style="margin-bottom:18px"><span>Contraseña</span><input name="password" type="password" required autocomplete="current-password"></label>
+      <button style="width:100%;justify-content:center;padding:11px">Ingresar</button>
+      <p class="muted small" style="margin-top:14px">Cada acción queda registrada a tu nombre en la auditoría del sistema.</p>
+    </form>
+  </div>
+</div>
+{% endblock %}

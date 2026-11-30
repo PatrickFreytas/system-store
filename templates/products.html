@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% from "_m.html" import csrf, status_badge %}{% block title %}Artículos{% endblock %}
+{% block content %}
+<div class="pagehead"><div><h1>Artículos</h1><p>Maestro de productos por familia, con stock mínimo y máximo.</p></div>
+{% if can(*MANAGE) %}<div class="actions"><a class="btn" href="#nuevo" onclick="document.getElementById('nuevo').open=true">+ Nuevo artículo</a></div>{% endif %}</div>
+{% if can(*MANAGE) %}
+<details class="card" id="nuevo" {{ 'open' if request.method=='POST' }}><summary>Registrar nuevo artículo</summary>
+<form method="post" class="form" style="margin-top:14px">{{ csrf() }}{% set p = None %}{% include "_product_form.html" %}
+<div class="full"><button>Guardar artículo</button> <span class="muted small">El stock inicial se registra con una entrada para que quede trazado.</span></div></form></details>
+{% endif %}
+<div class="card">
+<form class="filters" method="get">
+  <label class="field grow"><span>Buscar</span><input name="q" value="{{ q }}" placeholder="Código, descripción, marca, modelo o código de barras"></label>
+  <label class="field"><span>Familia</span><select name="family"><option value="">Todas</option>{% for f in FAMILIES + ['Sin familia'] %}<option {{ 'selected' if family==f }}>{{ f }}</option>{% endfor %}</select></label>
+  <label class="field"><span>Estado</span><select name="show"><option value="active" {{ 'selected' if show=='active' }}>Activos</option><option value="inactive" {{ 'selected' if show=='inactive' }}>Inactivos</option><option value="all" {{ 'selected' if show=='all' }}>Todos</option></select></label>
+  <button>Filtrar</button><a class="btn secondary" href="{{ url_for('products') }}">Limpiar</a>
+</form>
+<div class="tablewrap"><table><thead><tr><th>Código</th><th>Descripción</th><th>Familia</th><th>Marca / modelo</th><th class="num">Stock</th><th class="num">Mín.</th><th class="num">Máx.</th><th>Ubicación fija</th><th>Estado</th><th></th></tr></thead><tbody>
+{% for p in products %}<tr>
+  <td class="code">{{ p.code }}</td><td>{{ p.description }}{% if not p.active %} <span class="badge b-mute">Inactivo</span>{% endif %}</td><td>{{ p.category or '—' }}</td>
+  <td class="small">{{ p.brand or '' }} {{ p.model or '' }}</td><td class="num"><b>{{ p.stock|num }}</b> {{ p.unit }}</td>
+  <td class="num">{{ p.min_stock|num if p.min_stock else '—' }}</td><td class="num">{{ p.max_stock|num if p.max_stock else '—' }}</td><td>{{ p.loc or '—' }}</td>
+  <td>{% set st = 'Sin stock' if (p.stock or 0)<=0 else ('Bajo mínimo' if p.min_stock and p.stock<=p.min_stock else ('Sobre máximo' if p.max_stock and p.stock>p.max_stock else 'Normal')) %}{{ status_badge(st) }}</td>
+  <td><a class="btn small secondary" href="{{ url_for('product_edit', pid=p.id) }}">Ficha</a></td></tr>
+{% else %}<tr><td colspan="11" class="empty">No hay artículos con esos filtros.</td></tr>{% endfor %}</tbody></table></div>
+<p class="muted small" style="margin-top:10px">{{ products|length }} artículos.</p>
+</div>
+{% endblock %}

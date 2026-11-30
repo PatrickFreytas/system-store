@@ -1,0 +1,7 @@
+{# Selector de articulo con lector de codigo de barras. Requiere: catalog, form #}
+<label class="field full"><span>Artículo <i>*</i></span>
+  <input data-picker="product_id" list="dl-products" placeholder="Escanea el código de barras o escribe código / descripción" autocomplete="off" required autofocus>
+  <datalist id="dl-products">{% for x in catalog %}<option value="{{ x.code }} — {{ x.desc }}">{% endfor %}</datalist>
+  <input type="hidden" name="product_id" id="product_id" value="{{ form.get('product_id','') if form else '' }}">
+</label>
+<div class="full infobox" id="product-info"></div>

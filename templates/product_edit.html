@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% from "_m.html" import csrf, status_badge, kind_badge, route %}{% block title %}{{ p.code }}{% endblock %}
+{% block content %}
+<div class="pagehead"><div><h1>{{ p.code }} {{ status_badge(status) }} {% if not p.active %}<span class="badge b-mute">Inactivo</span>{% endif %}</h1><p>{{ p.description }} · {{ p.category or 'Sin familia' }}</p></div>
+<div class="actions"><a class="btn secondary" href="{{ url_for('products') }}">← Artículos</a><a class="btn secondary" href="{{ url_for('kardex', q=p.code) }}">Kardex</a></div></div>
+<div class="kpis">
+  <div class="kpi"><small>Stock total</small><b>{{ p.stock|num }} {{ p.unit }}</b></div>
+  <div class="kpi"><small>Mínimo / máximo</small><b>{{ p.min_stock|num if p.min_stock else '—' }} / {{ p.max_stock|num if p.max_stock else '—' }}</b></div>
+  <div class="kpi {{ 'warn' if pending>0 }}"><small>Pendiente de ubicar</small><b>{{ pending|num }}</b>{% if pending>0 and can(*OPERATE) %}<em><a href="{{ url_for('putaway') }}">Ubicar ahora →</a></em>{% endif %}</div>
+  <div class="kpi"><small>Valor en stock</small><b>{{ ((p.stock or 0)*(p.unit_cost or 0))|money }}</b></div>
+</div>
+<div class="grid-main">
+<div>
+  <div class="card"><h2>Datos del artículo</h2>
+  {% if can(*MANAGE) %}
+  <form method="post" class="form">{{ csrf() }}{% include "_product_form.html" %}
+    <div class="full actions"><button name="action" value="save">Guardar cambios</button>
+    {% if p.active %}<button class="secondary" name="action" value="deactivate" data-confirm="¿Desactivar {{ p.code }}? Solo es posible con stock 0.">Desactivar</button>
+    {% else %}<button class="secondary" name="action" value="activate">Reactivar</button>{% endif %}</div>
+  </form>
+  {% else %}<p class="muted">Tu perfil puede consultar el artículo pero no modificarlo.</p>{% endif %}
+  </div>
+  <div class="card tight"><h2>Últimos movimientos</h2><div class="tablewrap"><table><thead><tr><th>N°</th><th>Fecha</th><th>Tipo</th><th class="num">Cant.</th><th>Ubicación</th><th class="num">Stock</th><th>Usuario</th></tr></thead><tbody>
+  {% for m in moves %}<tr><td class="code">MOV-{{ '%06d'|format(m.id) }}</td><td class="nowrap">{{ m.date[:16] }}</td><td>{{ kind_badge(m.kind) }}</td><td class="num">{{ m.qty|num }}</td><td class="small">{{ route(m) }}</td><td class="num">{{ m.stock_before|num }} → {{ m.stock_after|num }}</td><td>{{ m.user }}</td></tr>
+  {% else %}<tr><td colspan="7" class="empty">Sin movimientos.</td></tr>{% endfor %}</tbody></table></div></div>
+</div>
+<div>
+  <div class="card"><h2>Stock por ubicación</h2><ul class="alertlist">
+    {% for d in dist %}<li><span><b class="code">{{ d.code }}</b> <span class="muted small">{{ d.description }}</span></span><b>{{ d.qty|num }} {{ p.unit }}</b></li>{% endfor %}
+    {% if pending>0 %}<li><span><b>Sin ubicar</b></span><span class="badge b-warn">{{ pending|num }} {{ p.unit }}</span></li>{% endif %}
+    {% if not dist and pending<=0 %}<li class="muted">Sin stock.</li>{% endif %}</ul></div>
+  <div class="card"><h2>Números de serie</h2>
+    {% if serials %}<div class="tablewrap" style="max-height:340px"><table><thead><tr><th>Serie</th><th>Estado</th><th>Ubicación</th></tr></thead><tbody>
+    {% for s in serials %}<tr><td class="code">{{ s.serial or '(sin serie)' }}</td><td><span class="badge {{ 'b-ok' if s.status=='DISPONIBLE' else 'b-mute' }}">{{ s.status }}</span></td><td>{{ s.loc or '—' }}</td></tr>{% endfor %}
+    </tbody></table></div>{% else %}<p class="muted">No hay series registradas para este artículo.</p>{% endif %}</div>
+</div></div>
+{% endblock %}

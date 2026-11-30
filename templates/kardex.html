@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% from "_m.html" import kind_badge, route, export_buttons %}{% block title %}Kardex{% endblock %}
+{% block content %}
+<div class="pagehead"><div><h1>Kardex de movimientos</h1><p>Entradas, salidas, ubicaciones, traslados y ajustes con su responsable.</p></div>
+<div class="actions noprint">{{ export_buttons('kardex', request.args) }}</div></div>
+<div class="card">
+<form class="filters" method="get">
+  <label class="field grow"><span>Buscar</span><input name="q" value="{{ args.get('q','') }}" placeholder="Código, descripción, documento, proveedor o cliente"></label>
+  <label class="field"><span>Tipo</span><select name="kind"><option value="">Todos</option>{% for k, v in KINDS.items() %}<option value="{{ k }}" {{ 'selected' if args.get('kind')==k }}>{{ v }}</option>{% endfor %}</select></label>
+  <label class="field"><span>Familia</span><select name="family"><option value="">Todas</option>{% for f in FAMILIES %}<option {{ 'selected' if args.get('family')==f }}>{{ f }}</option>{% endfor %}</select></label>
+  <label class="field"><span>Usuario</span><select name="user"><option value="">Todos</option>{% for u in users %}<option value="{{ u.username }}" {{ 'selected' if args.get('user')==u.username }}>{{ u.username }}</option>{% endfor %}</select></label>
+  <label class="field"><span>Desde</span><input type="date" name="from" value="{{ args.get('from','') }}"></label>
+  <label class="field"><span>Hasta</span><input type="date" name="to" value="{{ args.get('to','') }}"></label>
+  <button>Filtrar</button><a class="btn secondary" href="{{ url_for('kardex') }}">Limpiar</a>
+</form>
+<p class="small muted" style="margin:-4px 0 12px">{{ movements|length }} movimientos{% if movements|length >= 500 %} (se muestran los 500 más recientes; la exportación incluye hasta 5 000){% endif %}.</p>
+<div class="tablewrap"><table><thead><tr><th>N°</th><th>Fecha</th><th>Tipo</th><th>Artículo</th><th class="num">Cantidad</th><th>Ubicación</th><th class="num">Stock</th><th>Documento</th><th>Proveedor / cliente</th><th>Responsable</th><th>Registró</th></tr></thead><tbody>
+{% for m in movements %}<tr><td class="code">MOV-{{ '%06d'|format(m.id) }}</td><td class="nowrap">{{ m.date[:16] }}</td><td>{{ kind_badge(m.kind) }}</td>
+<td><span class="code">{{ m.code }}</span><br><span class="small muted">{{ m.description }}</span></td><td class="num">{{ m.qty|num }} {{ m.unit }}</td><td class="small nowrap">{{ route(m) }}</td>
+<td class="num">{{ m.stock_before|num }} → {{ m.stock_after|num }}</td><td class="small">{{ m.reference or '' }}</td><td class="small">{{ m.counterparty or '' }}</td><td class="small">{{ m.responsible or '' }}</td><td>{{ m.user }}</td></tr>
+{% if m.notes %}<tr><td></td><td colspan="10" class="small muted" style="border-top:0;padding-top:0">Obs.: {{ m.notes }}</td></tr>{% endif %}
+{% else %}<tr><td colspan="11" class="empty">Sin movimientos con esos filtros.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

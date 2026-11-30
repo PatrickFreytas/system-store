@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% from "_m.html" import export_buttons %}{% block title %}Auditoría{% endblock %}
+{% block content %}
+<div class="pagehead"><div><h1>Reporte de auditoría</h1><p>Registro inalterable de quién hizo qué, cuándo y desde qué equipo: accesos, movimientos, cambios en maestros, ajustes y exportaciones.</p></div>
+<div class="actions noprint">{{ export_buttons('audit_report', request.args) }}</div></div>
+<div class="card">
+<form class="filters" method="get">
+  <label class="field"><span>Usuario</span><select name="user"><option value="">Todos</option>{% for u in users %}<option {{ 'selected' if args.get('user')==u }}>{{ u }}</option>{% endfor %}</select></label>
+  <label class="field"><span>Acción</span><select name="action"><option value="">Todas</option>{% for a in actions %}<option {{ 'selected' if args.get('action')==a }}>{{ a }}</option>{% endfor %}</select></label>
+  <label class="field"><span>Módulo</span><select name="module"><option value="">Todos</option>{% for m in modules %}<option {{ 'selected' if args.get('module')==m }}>{{ m }}</option>{% endfor %}</select></label>
+  <label class="field"><span>Desde</span><input type="date" name="from" value="{{ args.get('from','') }}"></label>
+  <label class="field"><span>Hasta</span><input type="date" name="to" value="{{ args.get('to','') }}"></label>
+  <label class="field grow"><span>Texto</span><input name="q" value="{{ args.get('q','') }}" placeholder="Código, N° de movimiento, detalle…"></label>
+  <button>Filtrar</button><a class="btn secondary" href="{{ url_for('audit_report') }}">Limpiar</a>
+</form>
+<p class="small muted" style="margin:-4px 0 12px">{{ rows|length }} eventos{% if rows|length >= 1000 %} (se muestran los 1 000 más recientes; la exportación incluye hasta 20 000){% endif %}.</p>
+<div class="tablewrap"><table><thead><tr><th>Fecha y hora</th><th>Usuario</th><th>Acción</th><th>Módulo</th><th>Registro</th><th>Detalle</th><th>Equipo</th></tr></thead><tbody>
+{% for r in rows %}{% set danger = r.action in ('ACCESO FALLIDO','AJUSTE','DESACTIVAR','RESTABLECER CONTRASEÑA','CAMBIAR ROL') %}
+<tr><td class="nowrap">{{ r.ts }}</td><td><b>{{ r.username }}</b><br><span class="small muted">{{ r.full_name or '' }}{% if r.role %} · {{ ROLES.get(r.role, r.role) }}{% endif %}</span></td>
+<td><span class="badge {{ 'b-danger' if r.action=='ACCESO FALLIDO' else ('b-warn' if danger else 'b-blue') }}">{{ r.action }}</span></td><td>{{ r.module }}</td><td class="code">{{ r.ref or '' }}</td><td class="small" style="max-width:520px;white-space:normal">{{ r.detail or '' }}</td><td class="small">{{ r.ip }}</td></tr>
+{% else %}<tr><td colspan="7" class="empty">Sin eventos con esos filtros.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

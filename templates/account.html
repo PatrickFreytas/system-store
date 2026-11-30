@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% from "_m.html" import csrf %}{% block title %}Mi contraseña{% endblock %}
+{% block content %}
+<div class="pagehead"><div><h1>Mi contraseña</h1><p>{{ g.user.full_name }} · {{ ROLES.get(g.user.role) }}</p></div></div>
+{% if g.user.must_change %}<div class="flash warning">Por seguridad, debes definir una contraseña personal antes de continuar.</div>{% endif %}
+<div class="card" style="max-width:560px">
+<form method="post" class="form two">{{ csrf() }}
+  <label class="field full"><span>Contraseña actual <i>*</i></span><input type="password" name="current" required autocomplete="current-password"></label>
+  <label class="field"><span>Nueva contraseña <i>*</i></span><input type="password" name="new" minlength="8" required autocomplete="new-password"><small>Mínimo 8 caracteres.</small></label>
+  <label class="field"><span>Repite la nueva contraseña <i>*</i></span><input type="password" name="repeat" minlength="8" required autocomplete="new-password"></label>
+  <div class="full"><button>Guardar contraseña</button></div>
+</form></div>
+{% endblock %}

@@ -1,0 +1,2 @@
+<script>window.CATALOG = {{ catalog|tojson }};{% if locations is defined %}window.LOCATIONS = {{ locations|map(attribute='id')|list|tojson }}.map((id,i)=>({id:id, code: {{ locations|map(attribute='code')|list|tojson }}[i]}));{% endif %}{% if serials is defined %}window.SERIALS = {{ serials|tojson }};{% endif %}</script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>

@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% from "_m.html" import csrf %}{% block title %}Ajustes{% endblock %}
+{% block content %}
+<div class="pagehead"><div><h1>Ajustes de inventario</h1><p>Regulariza diferencias encontradas en el conteo físico de una ubicación. Cada ajuste queda en el kardex y la auditoría.</p></div></div>
+<div class="card" style="max-width:1050px">
+<form method="post" class="form" autocomplete="off">{{ csrf() }}
+  {% include "_picker.html" %}
+  <label class="field"><span>Ubicación contada <i>*</i></span><select name="place" id="origin" data-pending="1" data-all="1" required></select><small>Stock en sistema: <b id="system-qty">—</b></small></label>
+  <label class="field"><span>Cantidad física contada <i>*</i></span><input name="counted" type="number" min="0" step="any" required></label>
+  <label class="field"><span>Motivo del ajuste <i>*</i></span><input name="reason" required minlength="5" placeholder="Ej. conteo cíclico CC-0003, equipo dañado…"></label>
+  <div class="full"><button class="secondary" style="border-color:#a15c07;color:#a15c07">Registrar ajuste</button></div>
+</form></div>
+<div class="card tight"><h2>Últimos ajustes</h2><div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Artículo</th><th class="num">Stock total</th><th>Motivo</th><th>Usuario</th></tr></thead><tbody>
+{% for a in adjustments %}<tr><td class="nowrap">{{ a.date[:16] }}</td><td><span class="code">{{ a.code }}</span> {{ a.description }}</td><td class="num">{{ a.old_stock|num }} → <b>{{ a.new_stock|num }}</b> {{ a.unit }}</td><td class="small">{{ a.reason }}</td><td>{{ a.responsible }}</td></tr>
+{% else %}<tr><td colspan="5" class="empty">Sin ajustes registrados.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}
+{% block scripts %}{% include "_catalog_js.html" %}{% endblock %}

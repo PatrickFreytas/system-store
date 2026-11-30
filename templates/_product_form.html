@@ -1,0 +1,15 @@
+{# Campos comunes del formulario de articulo. Variables: p (opcional), locations #}
+<label class="field"><span>Código interno <i>*</i></span><input name="code" required value="{{ p.code if p else '' }}" placeholder="Ej. INT-24KV-630A"></label>
+<label class="field"><span>Código de barras / QR</span><input name="barcode" value="{{ (p.barcode or '') if p else '' }}" placeholder="Escanea la etiqueta"></label>
+<label class="field"><span>Familia <i>*</i></span><select name="category" required><option value="">Selecciona…</option>
+  {% for f in FAMILIES %}<option {{ 'selected' if p and p.category==f }}>{{ f }}</option>{% endfor %}</select></label>
+<label class="field span2"><span>Descripción <i>*</i></span><input name="description" required value="{{ p.description if p else '' }}" placeholder="Ej. Interruptor de potencia en vacío 24 kV 630 A"></label>
+<label class="field"><span>Unidad</span><select name="unit">{% for u in UNITS %}<option {{ 'selected' if (p and p.unit==u) or (not p and u=='UND') }}>{{ u }}</option>{% endfor %}</select></label>
+<label class="field"><span>Marca</span><input name="brand" value="{{ (p.brand or '') if p else '' }}"></label>
+<label class="field"><span>Modelo</span><input name="model" value="{{ (p.model or '') if p else '' }}"></label>
+<label class="field"><span>Stock mínimo</span><input name="min_stock" type="number" min="0" step="any" value="{{ (p.min_stock or 0) if p else 0 }}"><small>Alerta cuando el stock llegue a este nivel.</small></label>
+<label class="field"><span>Stock máximo</span><input name="max_stock" type="number" min="0" step="any" value="{{ (p.max_stock or 0) if p else 0 }}"><small>0 = sin máximo.</small></label>
+<label class="field"><span>Costo unitario (S/)</span><input name="unit_cost" type="number" min="0" step="any" value="{{ (p.unit_cost or 0) if p else 0 }}"></label>
+<label class="field"><span>Ubicación fija (layout) <i>*</i></span><select name="location_id" required><option value="">Selecciona…</option>
+  {% for l in locations %}<option value="{{ l.id }}" {{ 'selected' if p and p.location_id==l.id }}>{{ l.code }} · {{ l.description }}</option>{% endfor %}</select><small>Lugar asignado en el layout; se propone en cada entrada.</small></label>
+<label class="field span2"><span>Notas</span><input name="notes" value="{{ (p.notes or '') if p else '' }}"></label>

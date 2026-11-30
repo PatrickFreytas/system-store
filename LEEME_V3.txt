@@ -1,0 +1,62 @@
+WMS IMG EQUIPAMIENTOS S.A.C. - VERSION 3.0
+==========================================
+
+INICIO
+1. Doble clic en INICIAR_WMS.bat. El navegador se abre solo en http://127.0.0.1:5000
+2. Primer ingreso: usuario admin / contrasena admin123. El sistema pedira cambiarla.
+3. En "Usuarios y roles" crea un usuario para cada persona (jefe de almacen, operarios).
+   Asi la auditoria registra quien hizo cada operacion.
+
+ROLES
+- Administrador: todo, incluidos usuarios y respaldos.
+- Jefe de almacen: operacion, articulos, ubicaciones, ajustes y auditoria.
+- Operario: entradas, salidas, ubicar pendientes y traslados; consulta reportes.
+- Solo consulta: panel, saldos, alertas, kardex.
+
+FLUJO DE TRABAJO
+1. Articulos: registra cada producto con su familia (Interruptores, Transformadores,
+   Celdas, Seccionadores, Pararrayos, Modems, Ferreteria), su UBICACION FIJA segun el
+   layout (obligatoria), stock minimo, maximo y costo unitario.
+2. Registrar entrada: elige "Asignar ubicacion ahora" o "Asignar despues".
+   Lo que se asigna despues aparece en "Ubicar pendientes".
+3. Registrar salida: indica desde que ubicacion se retira la mercaderia.
+4. Traslados internos: mover mercaderia entre ubicaciones.
+5. Ajustes de inventario: regularizar diferencias de conteo (jefe/administrador).
+
+REPORTES
+- Reporte de saldos: filtros por familia, ubicacion y estado (bajo minimo, sobre maximo,
+  sin stock, pendiente de ubicar, fuera de su ubicacion fija); vista por articulo o por
+  ubicacion.
+  Exporta a Excel o CSV.
+- Alertas de stock: bajo minimo (con cantidad sugerida a reponer), sobre maximo y
+  pendientes de ubicar.
+- Kardex: todos los movimientos con filtros por fecha, tipo, usuario y familia.
+- Auditoria: quien hizo que, cuando y desde que equipo (accesos, movimientos,
+  cambios de datos, ajustes, exportaciones).
+
+DATOS DE EJEMPLO (octubre - noviembre 2026)
+- La base incluye 28 articulos de las 7 familias, 5 proveedores, 5 clientes y unos
+  130 movimientos con su auditoria. Son datos ficticios para demostracion.
+- Usuarios de ejemplo (contrasena para todos: Img2026*):
+    jefe.almacen  Carlos Ramirez Soto   Jefe de almacen
+    operario1     Luis Quispe Mamani    Operario
+    operario2     Jorge Huaman Ccori    Operario
+    gerencia      Gerencia Comercial    Solo consulta
+  El usuario admin conserva su contrasena actual.
+- Para volver a generar los datos de ejemplo (borra la base actual, guardando respaldo):
+    .venv\Scripts\python.exe cargar_datos_ejemplo.py --reemplazar
+- Antes de usar el sistema con datos reales: restaura una base vacia (borra wms_img.db con
+  el sistema apagado; se crea de nuevo al iniciar) o usa la carga inicial desde Excel.
+
+RESPALDOS
+- Cada vez que inicia, el sistema guarda una copia de la base en la carpeta "respaldos"
+  (conserva las 30 ultimas).
+- El administrador puede descargar un respaldo desde el menu.
+
+USO DESDE OTRAS COMPUTADORAS DE LA OFICINA (opcional)
+- Por defecto solo funciona en esta computadora. Para usarlo en la red local, iniciar con
+  la variable WMS_HOST=0.0.0.0 y entrar desde otra PC con http://IP-DE-ESTA-PC:5000.
+  Hacerlo solo dentro de la red de la empresa, nunca publicado en Internet.
+
+VERSION ANTERIOR
+- La carpeta respaldo_v2 contiene los archivos de la version 2 por si se necesitan.

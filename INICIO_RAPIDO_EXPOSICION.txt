@@ -1,0 +1,19 @@
+INICIO RAPIDO PARA LA EXPOSICION (WINDOWS)
+
+1. Descomprime todo el ZIP en una carpeta de tu laptop.
+2. Si no tienes Python 3.10 o superior, instálalo desde https://www.python.org/downloads/
+   y marca la casilla "Add Python to PATH".
+3. Haz doble clic en INICIAR_WMS.bat.
+4. La primera vez necesita internet para instalar Flask y OpenPyXL.
+5. Se abrirá el navegador en http://127.0.0.1:5000.
+6. Acceso de demostración: usuario admin / contraseña admin123.
+7. Para apagar el WMS, vuelve a la ventana negra y presiona CTRL+C.
+
+IMPORTANTE:
+- El WMS funciona en esta laptop; el profesor verá la pantalla compartida.
+- No cierres la ventana negra mientras estés exponiendo.
+- La base de datos wms_img.db se guarda en esta carpeta.
+- Haz una copia de seguridad de wms_img.db antes de modificar información importante.
+- Cambia la contraseña de demostración si vas a registrar datos reales.
+- Esta versión es para demostración académica; no la publiques en Internet ni la uses
+  con información sensible sin reforzar primero la seguridad.

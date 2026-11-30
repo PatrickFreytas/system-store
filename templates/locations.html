@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% from "_m.html" import csrf %}{% block title %}Ubicaciones{% endblock %}
+{% block content %}
+<div class="pagehead"><div><h1>Ubicaciones</h1><p>Racks, zonas de piso, recepción, despacho y embalaje. Formato sugerido: Rack-Módulo (A-01) o Piso-Posición (PA-01).</p></div></div>
+{% if can(*MANAGE) %}
+<div class="card"><h2>Nueva ubicación</h2>
+<form method="post" class="form four">{{ csrf() }}<input type="hidden" name="action" value="create">
+  <label class="field"><span>Código <i>*</i></span><input name="code" required placeholder="A-04"></label>
+  <label class="field"><span>Tipo <i>*</i></span><select name="loc_type">{% for t in LOCATION_TYPES %}<option>{{ t }}</option>{% endfor %}</select></label>
+  <label class="field"><span>Zona</span><input name="zone" placeholder="Rack A / Piso B"></label>
+  <label class="field"><span>Descripción</span><input name="description" placeholder="Rack A · módulo 4"></label>
+  <div class="full"><button>Crear ubicación</button></div>
+</form></div>{% endif %}
+<div class="card tight"><div class="tablewrap"><table><thead><tr><th>Código</th><th>Tipo</th><th>Zona</th><th>Descripción</th><th class="num">Artículos</th><th class="num">Unidades</th><th>Estado</th>{% if can(*MANAGE) %}<th>Acciones</th>{% endif %}</tr></thead><tbody>
+{% for l in locations %}<tr>
+  {% if can(*MANAGE) %}
+  <td class="code">{{ l.code }}<form id="loc{{ l.id }}" method="post">{{ csrf() }}<input type="hidden" name="id" value="{{ l.id }}"></form></td>
+  <td><select form="loc{{ l.id }}" name="loc_type" style="padding:5px">{% for t in LOCATION_TYPES %}<option {{ 'selected' if l.loc_type==t }}>{{ t }}</option>{% endfor %}</select></td>
+  <td><input form="loc{{ l.id }}" name="zone" value="{{ l.zone or '' }}" style="padding:5px"></td>
+  <td><input form="loc{{ l.id }}" name="description" value="{{ l.description or '' }}" style="padding:5px"></td>
+  <td class="num">{{ l.skus }}</td><td class="num">{{ l.units|num }}</td>
+  <td>{% if l.active %}<span class="badge b-ok">Activa</span>{% else %}<span class="badge b-mute">Inactiva</span>{% endif %}</td>
+  <td class="nowrap"><button form="loc{{ l.id }}" class="small" name="action" value="edit">Guardar</button>
+    {% if l.active %}<button form="loc{{ l.id }}" class="small secondary" name="action" value="deactivate" data-confirm="¿Desactivar {{ l.code }}?">Desactivar</button>{% else %}<button form="loc{{ l.id }}" class="small secondary" name="action" value="activate">Activar</button>{% endif %}</td>
+  {% else %}
+  <td class="code">{{ l.code }}</td><td>{{ l.loc_type }}</td><td>{{ l.zone or '—' }}</td><td>{{ l.description or '' }}</td><td class="num">{{ l.skus }}</td><td class="num">{{ l.units|num }}</td>
+  <td>{% if l.active %}<span class="badge b-ok">Activa</span>{% else %}<span class="badge b-mute">Inactiva</span>{% endif %}</td>
+  {% endif %}
+</tr>{% else %}<tr><td colspan="8" class="empty">No hay ubicaciones.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}
