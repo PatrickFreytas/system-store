@@ -1,4 +1,4 @@
-{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+    {% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
 {% macro status_badge(s) -%}
 {%- set cls = {'Normal':'b-ok','Bajo mínimo':'b-warn','Sin stock':'b-danger','Sobre máximo':'b-info'} -%}
 <span class="badge {{ cls.get(s,'b-mute') }}">{{ s }}</span>

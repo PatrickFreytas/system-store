@@ -1,4 +1,4 @@
-"""
+    """
 IMG Equipamientos S.A.C. - WMS v3.0
 Sistema de gestion de almacen (Flask + SQLite).
 
